@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shackdown | OSINT & Security</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gradient-orange: linear-gradient(135deg, #ffb347, #ff8c00, #ff5e00);
+            --gradient-orange-reverse: linear-gradient(135deg, #ff5e00, #ff8c00, #ffb347);
+            --bg-dark: #0a0a0a;
+            --text-light: #f0f0f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Частицы */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Анимация загрузки */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid;
+            border-image: var(--gradient-orange);
+            border-image-slice: 1;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loader-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        header {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 2px solid;
+            border-image: var(--gradient-orange);
+            border-image-slice: 1;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,140,0,0.1) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-family: 'Orbitron', sans-serif;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: textGlow 2s infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            flex: 1;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s forwards 0.5s;
+        }
+
+        .card {
+            background: rgba(15, 15, 15, 0.7);
+            border: 2px solid;
+            border-image: var(--gradient-orange);
+            border-image-slice: 1;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--gradient-orange);
+            z-index: -1;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover::before {
+            opacity: 0.3;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 140, 0, 0.2);
+        }
+
+        .card h2 {
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .card p {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid;
+            border-image: var(--gradient-orange);
+            border-image-slice: 1;
+            color: var(--text-light);
+            background: rgba(30, 30, 30, 0.7);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: rgba(50, 50, 50, 0.9);
+            color: #ff8c00;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-orange-reverse);
+            opacity: 0.2;
+            transition: all 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            margin-top: auto;
+            border-top: 2px solid;
+            border-image: var(--gradient-orange);
+            border-image-slice: 1;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0) 100%);
+            pointer-events: none;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .highlight {
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+            animation: textGlow 2s infinite alternate;
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes textGlow {
+            from {
+                text-shadow: 0 0 5px rgba(255, 140, 0, 0.3);
+            }
+            to {
+                text-shadow: 0 0 15px rgba(255, 140, 0, 0.7), 0 0 25px rgba(255, 140, 0, 0.4);
+            }
+        }
+
+        /* Переливающийся текст */
+        .rainbow-text {
+            background: linear-gradient(90deg, #ffb347, #ff8c00, #ff5e00, #ff8c00, #ffb347);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbow 3s linear infinite;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимация загрузки -->
+    <div class="loader" id="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Shackdown</div>
+    </div>
+
+    <!-- Частицы -->
+    <div id="particles-js"></div>
+
+    <header>
+        <h1 class="rainbow-text">Shackdown</h1>
+        <p class="subtitle">Лучший клан в км</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>О проекте </h2>
+            <p>Shackdown - это сильный и самостоятельный клан с услугами по <span class="highlight">очень маленьким ценам</span>, сообщество специалистов по OSINT и активистов. .</p>
+        </div>
+
+        <h2 style="text-align: center; margin-bottom: 2rem; font-family: 'Orbitron', sans-serif; letter-spacing: 2px;" class="rainbow-text">Услуги и владелец</h2>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>Аномалия</h2>
+                <p>Основатель <span class="highlight">клана Shackdown</span> так же специалист в сфере<span class="highlight">OSINT</span> и имеет <span class="highlight">небольшой</span> фейм.</p>
+                <a href="https://t.me/osintaml" class="btn">Предложить сотрудничество</a>
+            </div>
+
+            <div class="card">
+                <h2>Прайс</h2>
+                <p>Наш прайс с разными услугами, где вы можете купить защиту от клана или обучение.</p>
+                <a href="https://t.me/+EGqw6sghpvk2NDc1" class="btn">Заказать услуги</a>
+            </div>
+
+            <div class="card">
+                <h2>Новый Интернет</h2>
+                <p>Канал о сливе данных фриков-стримеров и треш-блогеров и скамеров.</p>
+                <a href="https://t.me/+nvGcWOPATi4xOWVl" class="btn">Присоединиться</a>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Чат проекта</h2>
+                <p>Общий чат участников проекта Новый интернет. Обсуждение контента выкладывающегося в канале.</p>
+                <a href="https://t.me/+ZfhBqbJWOeQwODc1" class="btn">Присоединиться</a>
+            </div>
+
+            <div class="card">
+                <h2>Поддержать проект</h2>
+                <p>Shackdown и новый интернет развиваются благодаря вашим донатам и помогает развивать контент и увеличивать количество розыгрышей .</p>
+                <a href="https://t.me/send?start=IVd4qFi0uH8v" class="btn">Поддержать</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Shackdown. Все права защищены.</p>
+        <div class="social-links">
+            <a href="https://t.me/osintaml" class="btn">Owner</a>
+            <a href="https://t.me/+nvGcWOPATi4xOWVl" class="btn">Project</a>
+            <a href="https://t.me/send?start=IVIICxk6uXza" class="btn">Donate</a>
+            <a href="https://t.me/Shackdownhelp_bot" class="btn">Developer</a>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Анимация загрузки
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Частицы
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof particlesJS !== 'undefined') {
+                particlesJS('particles-js', {
+                    "particles": {
+                        "number": {
+                            "value": 80,
+                            "density": {
+                                "enable": true,
+                                "value_area": 800
+                            }
+                        },
+                        "color": {
+                            "value": "#ff8c00"
+                        },
+                        "shape": {
+                            "type": "circle",
+                            "stroke": {
+                                "width": 0,
+                                "color": "#000000"
+                            },
+                            "polygon": {
+                                "nb_sides": 5
+                            }
+                        },
+                        "opacity": {
+                            "value": 0.5,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 1,
+                                "opacity_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "size": {
+                            "value": 3,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 2,
+                                "size_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "line_linked": {
+                            "enable": true,
+                            "distance": 150,
+                            "color": "#ff8c00",
+                            "opacity": 0.2,
+                            "width": 1
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 1,
+                            "direction": "none",
+                            "random": true,
+                            "straight": false,
+                            "out_mode": "out",
+                            "bounce": false,
+                            "attract": {
+                                "enable": true,
+                                "rotateX": 600,
+                                "rotateY": 1200
+                            }
+                        }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": {
+                            "onhover": {
+                                "enable": true,
+                                "mode": "grab"
+                            },
+                            "onclick": {
+                                "enable": true,
+                                "mode": "push"
+                            },
+                            "resize": true
+                        },
+                        "modes": {
+                            "grab": {
+                                "distance": 140,
+                                "line_linked": {
+                                    "opacity": 0.5
+                                }
+                            },
+                            "bubble": {
+                                "distance": 400,
+                                "size": 40,
+                                "duration": 2,
+                                "opacity": 8,
+                                "speed": 3
+                            },
+                            "repulse": {
+                                "distance": 200,
+                                "duration": 0.4
+                            },
+                            "push": {
+                                "particles_nb": 4
+                            },
+                            "remove": {
+                                "particles_nb": 2
+                            }
+                        }
+                    },
+                    "retina_detect": true
+                });
+            }
+
+            // Анимация появления карточек
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.animation = `fadeInUp 0.5s forwards ${0.3 + index * 0.2}s`;
+            });
+        });
+    </script>
+</body>
+</html>
